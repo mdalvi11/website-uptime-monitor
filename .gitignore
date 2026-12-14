@@ -7,4 +7,4 @@ reports/*
 !reports/.gitkeep
 tests/*.log
 !tests/sample_uptime.log
-requirements.md
+requirements.md.DS_Store
