@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-#!/usr/bin/env bash
 # Generates fake log data in the same format monitor.sh writes.
 # Used to test report.sh and cleanup.sh without waiting a week for real logs.
 #

@@ -85,10 +85,10 @@ prune_files() {
   [[ "$DRY_RUN" == true ]] && tag="[dry-run] "
   if [[ -d "$LOG_DIR/archive" ]]; then
     old=$(find "$LOG_DIR/archive" -type f -mtime +"$RETENTION" "${action[@]}")
-    [[ -n "$old" ]] && echo "$tagold archive files:" && echo "$old"
+    [[ -n "$old" ]] && echo "${tag}old archive files:" && echo "$old"
   fi
   old=$(find "$LOG_DIR" -maxdepth 1 -type f -name cron.log -mtime +"$RETENTION" "${action[@]}")
-  [[ -n "$old" ]] && echo "$tagold cron.log:" && echo "$old"
+  [[ -n "$old" ]] && echo "${tag}old cron.log:" && echo "$old"
   return 0
 }
 

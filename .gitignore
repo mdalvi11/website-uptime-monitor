@@ -6,5 +6,5 @@ logs/monitor.lock
 reports/*
 !reports/.gitkeep
 tests/*.log
-!tests/sample_uptime.log
-requirements.md.DS_Store
+requirements.md
+.DS_Store
