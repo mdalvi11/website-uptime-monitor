@@ -188,6 +188,67 @@ The monitor remembers the last state of every site in `logs/state/`. A `SLOW` si
 
 Alerts go out by email (`mail` or `msmtp`) and/or Telegram, depending on `ENABLE_EMAIL` and `ENABLE_TELEGRAM` in `monitor.conf`. If sending fails, the error is logged and monitoring continues.
 
+### Setting up alerts (`lib/alert.sh`)
+
+`monitor.sh` calls `send_alert TYPE URL MESSAGE` (`TYPE` is `DOWN` or `UP`). The function builds the subject and body and sends them through every channel that is switched on in `config/monitor.conf`.
+
+| Type | Email subject |
+|------|---------------|
+| `DOWN` | `[ALERT] https://example.com is DOWN` |
+| `UP` | `[RECOVERED] https://example.com is back UP` |
+
+The body contains the URL, the time and the message written by `monitor.sh`.
+
+**Email**
+
+1. Install a `mail` command and a way to send, for example on Ubuntu/Debian: `sudo apt install bsd-mailx msmtp msmtp-mta`
+2. Create `~/.msmtprc` (then `chmod 600 ~/.msmtprc`). Example for Gmail with an [app password](https://myaccount.google.com/apppasswords):
+
+   ```
+   defaults
+   auth on
+   tls on
+   tls_trust_file /etc/ssl/certs/ca-certificates.crt
+   logfile ~/.msmtp.log
+
+   account gmail
+   host smtp.gmail.com
+   port 587
+   from you@gmail.com
+   user you@gmail.com
+   password YOUR_APP_PASSWORD
+
+   account default : gmail
+   ```
+
+3. In `config/monitor.conf` set `ENABLE_EMAIL=true` and `ALERT_EMAIL="you@example.com"`.
+
+**Telegram**
+
+1. Open Telegram, talk to `@BotFather`, send `/newbot` and copy the token.
+2. Send any message to your new bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and copy the number after `"chat":{"id":`.
+3. In `config/monitor.conf` set `ENABLE_TELEGRAM=true`, `TELEGRAM_BOT_TOKEN="<TOKEN>"` and `TELEGRAM_CHAT_ID="<ID>"`.
+
+Do not commit your real token, password or address. Keep them in a local copy of the config.
+
+**Test it**
+
+```
+cp config/monitor.conf /tmp/alert-test.conf     # edit the copy, not the real config
+./lib/alert.sh /tmp/alert-test.conf             # sends one sample DOWN alert
+./lib/alert.sh                                  # same, using config/monitor.conf
+```
+
+**When sending fails**
+
+`send_alert` never stops the monitor. If `mail` is not installed, the address is empty or invalid, the Telegram token is wrong, or there is no network, one line is added to `logs/alert_errors.log` and the function returns `1`. Example:
+
+```
+2026-12-14 08:23:55 | TELEGRAM | [ALERT] https://example.com is DOWN | Telegram API refused the message: Unauthorized
+```
+
+The bot token is never written to the log.
+
 ## Testing
 
 All test cases, the exact commands and the results are in [tests/test_cases.md](tests/test_cases.md). To create the fake data used for the report tests:
